@@ -42,18 +42,17 @@ def forward_chain(answers, rules=RULES):
 
 
 def get_results(facts, fired, rules=RULES):
-    # find which rule gave each conclusion
-    found = {}
-    for rule in rules:
-        if rule["id"] in fired and rule["then"] in ADVICE:
-            found[rule["then"]] = rule["id"]
-
-    # build the list of results
+    """Turn the final facts into a list of results."""
     results = []
     for conclusion in ADVICE:
-        if conclusion in found:
+        if facts.get(conclusion) is True:
+            # keep ALL the rules that support this conclusion, not just the last one
+            supporting = []
+            for rule in rules:
+                if rule["id"] in fired and rule["then"] == conclusion:
+                    supporting.append(rule["id"])
             results.append({"conclusion": conclusion, "advice": ADVICE[conclusion],
-                            "rules": [found[conclusion]]})
+                            "rules": supporting})
     return results
 
 
