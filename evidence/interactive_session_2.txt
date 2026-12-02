@@ -1,0 +1,44 @@
+========================================
+   CAR FAULT EXPERT SYSTEM (COM6008)
+========================================
+Answer y (yes), n (no) or ? (don't know).
+Type 'why' to see why a question is being asked.
+Never touch hot engine parts to answer a question!
+
+Is the red temperature (overheating) warning light on? (y/n/?/why) n
+Can you see steam coming from the engine bay? (y/n/?/why) n
+Is the red oil pressure warning light on? (y/n/?/why) n
+Is the engine management light FLASHING? (y/n/?/why) n
+Does the car fail to start? (y/n/?/why) y
+Does the engine turn over (crank) when you try to start it? (y/n/?/why) why
+   I'm asking because these rules use this answer:
+     R01 -> no_crank: The engine does not turn over when you try to start it.
+     R02 -> cranks_no_start: The engine turns over but does not start.
+Does the engine turn over (crank) when you try to start it? (y/n/?/why) n
+Are the dashboard lights or headlights dim? (y/n/?/why) y
+Do you hear fast repeated clicking when you turn the key? (y/n/?/why) n
+Can you see corrosion (white/green powder) on the battery terminals? (y/n/?/why) n
+Do you hear a single click when you turn the key? (y/n/?/why) y
+Is there a key/immobiliser warning on the dashboard? (y/n/?/why) n
+Is the key stuck because the steering lock is on? (y/n/?/why) n
+Automatic cars only: is the gear selector NOT in Park or Neutral? (y/n/?/why) n
+Does the battery/charging light come on while the engine is running? (y/n/?/why) n
+Do the headlights or electrics flicker? (y/n/?/why) n
+Has the engine been stalling? (y/n/?/why) n
+Does the battery keep going flat? (y/n/?/why) n
+Is the engine management light on but NOT flashing? (y/n/?/why) n
+
+================ RESULTS ================
+1. [POSSIBLE CAUSE] Weak battery
+   Advice: Get the 12V battery and its connections tested.
+   Rules used: R03
+
+Note: these are possible causes, not a definite diagnosis. More than one can be true.
+Always follow the car handbook and a mechanic's advice.
+
+Do you want to see how I reached this? (y/n) y
+How I reached these conclusions (rules in the order they fired):
+ R01: IF no_start = True AND cranks = False THEN no_crank
+      (The engine does not turn over when you try to start it.)
+ R03: IF no_crank = True AND dim_lights = True THEN weak_battery
+      (No cranking and dim lights point to a weak 12V battery.)

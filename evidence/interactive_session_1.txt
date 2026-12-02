@@ -1,0 +1,45 @@
+========================================
+   CAR FAULT EXPERT SYSTEM (COM6008)
+========================================
+Answer y (yes), n (no) or ? (don't know).
+Type 'why' to see why a question is being asked.
+Never touch hot engine parts to answer a question!
+
+Is the red temperature (overheating) warning light on? (y/n/?/why) y
+Can you see steam coming from the engine bay? (y/n/?/why) n
+Is the red oil pressure warning light on? (y/n/?/why) n
+Is the engine management light FLASHING? (y/n/?/why) n
+Does the car fail to start? (y/n/?/why) n
+Is the fuel gauge nearly empty? (y/n/?/why) ?
+Does the battery/charging light come on while the engine is running? (y/n/?/why) why
+   I'm asking because these rules use this answer:
+     R13 -> charging_issue: A battery/charging light while driving suggests a charging system fault.
+Does the battery/charging light come on while the engine is running? (y/n/?/why) n
+Do the headlights or electrics flicker? (y/n/?/why) n
+Has the engine been stalling? (y/n/?/why) n
+Does the battery keep going flat? (y/n/?/why) n
+Is the coolant level low? (only check when the engine is COLD) (y/n/?/why) n
+Can you see a coolant leak under the car? (y/n/?/why) maybe
+Please type y, n, ? (don't know) or why
+Can you see a coolant leak under the car? (y/n/?/why) n
+Is the engine management light on but NOT flashing? (y/n/?/why) n
+
+================ RESULTS ================
+*** SAFETY WARNING: stop somewhere safe and turn off the engine. ***
+
+1. [URGENT] Stop now
+   Advice: Stop somewhere safe, turn the engine off and call for breakdown help. Never open a hot coolant cap.
+   Rules used: R16
+2. [SEE A MECHANIC] Cooling part issue
+   Advice: Get the thermostat, cooling fan and water pump checked.
+   Rules used: R21
+
+Note: these are possible causes, not a definite diagnosis. More than one can be true.
+Always follow the car handbook and a mechanic's advice.
+
+Do you want to see how I reached this? (y/n) y
+How I reached these conclusions (rules in the order they fired):
+ R16: IF temperature_warning = True THEN stop_now
+      (A red temperature warning can mean the engine is dangerously overheating.)
+ R21: IF temperature_warning = True AND coolant_low = False THEN cooling_part_issue
+      (Overheating with normal coolant suggests a part like the thermostat, fan or pump.)

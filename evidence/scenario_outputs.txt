@@ -1,0 +1,103 @@
+################ python main.py scenarios/no_crank.json
+========================================
+   CAR FAULT EXPERT SYSTEM (COM6008)
+========================================
+Running scenario: scenarios/no_crank.json
+
+1. [POSSIBLE CAUSE] Weak battery
+   Advice: Get the 12V battery and its connections tested.
+   Rules used: R03, R04
+
+Note: these are possible causes, not a definite diagnosis. More than one can be true.
+Always follow the car handbook and a mechanic's advice.
+
+How I reached these conclusions (rules in the order they fired):
+ R01: IF no_start = True AND cranks = False THEN no_crank
+      (The engine does not turn over when you try to start it.)
+ R03: IF no_crank = True AND dim_lights = True THEN weak_battery
+      (No cranking and dim lights point to a weak 12V battery.)
+ R04: IF no_crank = True AND rapid_click = True THEN weak_battery
+      (Fast repeated clicking with no cranking usually means not enough battery power.)
+
+################ python main.py scenarios/urgent_overheating.json
+========================================
+   CAR FAULT EXPERT SYSTEM (COM6008)
+========================================
+Running scenario: scenarios/urgent_overheating.json
+
+*** SAFETY WARNING: stop somewhere safe and turn off the engine. ***
+
+1. [URGENT] Stop now
+   Advice: Stop somewhere safe, turn the engine off and call for breakdown help. Never open a hot coolant cap.
+   Rules used: R16, R22
+2. [SEE A MECHANIC] Coolant loss issue
+   Advice: Let the engine cool down fully and get the cooling system checked.
+   Rules used: R19
+3. [SEE A MECHANIC] Coolant leak issue
+   Advice: Don't drive while it is overheating. Arrange recovery and a cooling system repair.
+   Rules used: R20
+
+Note: these are possible causes, not a definite diagnosis. More than one can be true.
+Always follow the car handbook and a mechanic's advice.
+
+How I reached these conclusions (rules in the order they fired):
+ R16: IF temperature_warning = True THEN stop_now
+      (A red temperature warning can mean the engine is dangerously overheating.)
+ R19: IF temperature_warning = True AND coolant_low = True THEN coolant_loss_issue
+      (Overheating with low coolant suggests coolant is being lost.)
+ R20: IF temperature_warning = True AND visible_coolant_leak = True THEN coolant_leak_issue
+      (A visible coolant leak with overheating needs a mechanic to look at it.)
+ R22: IF check_engine_flashing = True THEN stop_now
+      (A flashing engine light can mean a serious engine fault.)
+
+################ python main.py scenarios/unknown_answer.json
+========================================
+   CAR FAULT EXPERT SYSTEM (COM6008)
+========================================
+Running scenario: scenarios/unknown_answer.json
+
+No conclusion - there is not enough information to match any rule.
+If the car seems unsafe or the problem continues, get professional help.
+
+How I reached these conclusions (rules in the order they fired):
+ R02: IF no_start = True AND cranks = True THEN cranks_no_start
+      (The engine turns over but does not start.)
+
+################ python main.py scenarios/charging.json
+========================================
+   CAR FAULT EXPERT SYSTEM (COM6008)
+========================================
+Running scenario: scenarios/charging.json
+
+1. [SEE A MECHANIC] Charging issue
+   Advice: Don't keep driving with the charging light on. Get the car inspected or recovered.
+   Rules used: R13, R14, R15
+
+Note: these are possible causes, not a definite diagnosis. More than one can be true.
+Always follow the car handbook and a mechanic's advice.
+
+How I reached these conclusions (rules in the order they fired):
+ R13: IF charging_warning = True THEN charging_issue
+      (A battery/charging light while driving suggests a charging system fault.)
+ R14: IF headlights_flicker = True AND engine_stalls = True THEN charging_issue
+      (Flickering lights together with stalling can be caused by a charging fault.)
+ R15: IF repeated_flat = True AND new_battery = True THEN charging_issue
+      (A new battery that keeps going flat means the car is probably not charging it.)
+
+################ python main.py scenarios/stalling_low_fuel.json
+========================================
+   CAR FAULT EXPERT SYSTEM (COM6008)
+========================================
+Running scenario: scenarios/stalling_low_fuel.json
+
+1. [POSSIBLE CAUSE] Low fuel issue
+   Advice: Check the fuel level and refuel when it is safe to do so.
+   Rules used: R25
+
+Note: these are possible causes, not a definite diagnosis. More than one can be true.
+Always follow the car handbook and a mechanic's advice.
+
+How I reached these conclusions (rules in the order they fired):
+ R25: IF engine_stalls = True AND fuel_low = True THEN low_fuel_issue
+      (Stalling with an almost empty tank can just be caused by running out of fuel.)
+
