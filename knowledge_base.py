@@ -1,15 +1,23 @@
 # knowledge_base.py
 # Knowledge base for my car fault expert system (COM6008 CW1).
-# Rules are IF <all conditions are true> THEN <conclusion>.
+#
+# Every rule is written as IF <all conditions are true> THEN <conclusion>.
+# Facts can be True, False or None (None = the user doesn't know).
+#
+# Where the knowledge came from:
+#   - RAC guide "Help! My car won't start, what should I do?" (Cotton, 2026)
+#   - RAC guide on dashboard warning lights (Powell, 2026)
+# I grouped the rules into the same areas as those guides.
 
 RULES = [
-    # starting problem type
+    # ---------- Step 1: what kind of starting problem is it? ----------
+    # These two rules make "in-between" facts that later rules use.
     {"id": "R01", "if": {"no_start": True, "cranks": False}, "then": "no_crank",
      "because": "The engine does not turn over when you try to start it."},
     {"id": "R02", "if": {"no_start": True, "cranks": True}, "then": "cranks_no_start",
      "because": "The engine turns over but does not start."},
 
-    # won't crank
+    # ---------- Engine will not crank ----------
     {"id": "R03", "if": {"no_crank": True, "dim_lights": True}, "then": "weak_battery",
      "because": "No cranking and dim lights point to a weak 12V battery."},
     {"id": "R04", "if": {"no_crank": True, "rapid_click": True}, "then": "weak_battery",
@@ -25,16 +33,16 @@ RULES = [
     {"id": "R09", "if": {"no_crank": True, "not_in_park": True}, "then": "gear_interlock_issue",
      "because": "Automatic cars will not start unless they are in Park or Neutral."},
 
-    # cranks but won't start
+    # ---------- Engine cranks but will not start ----------
     {"id": "R10", "if": {"cranks_no_start": True, "fuel_low": True}, "then": "low_fuel_issue",
      "because": "Very low fuel can explain the engine cranking but not starting."},
     {"id": "R11", "if": {"cranks_no_start": True, "recent_misfire": True}, "then": "ignition_issue",
-     "because": "Recent misfiring can point to an ignition fault."},
+     "because": "Recent misfiring can point to an ignition fault (but other causes are possible)."},
     {"id": "R12", "if": {"cranks_no_start": True, "fuel_low": False, "recent_misfire": False},
      "then": "fuel_sensor_issue",
-     "because": "Enough fuel and no misfiring leaves fuel delivery or a sensor fault."},
+     "because": "Enough fuel and no misfiring leaves fuel delivery or a sensor fault as likely causes."},
 
-    # charging
+    # ---------- Charging system ----------
     {"id": "R13", "if": {"charging_warning": True}, "then": "charging_issue",
      "because": "A battery/charging light while driving suggests a charging system fault."},
     {"id": "R14", "if": {"headlights_flicker": True, "engine_stalls": True}, "then": "charging_issue",
@@ -42,35 +50,37 @@ RULES = [
     {"id": "R15", "if": {"repeated_flat": True, "new_battery": True}, "then": "charging_issue",
      "because": "A new battery that keeps going flat means the car is probably not charging it."},
 
-    # red warnings
+    # ---------- Red warnings: stop driving ----------
     {"id": "R16", "if": {"temperature_warning": True}, "then": "stop_now",
-     "because": "A red temperature warning can mean the engine is overheating."},
+     "because": "A red temperature warning can mean the engine is dangerously overheating."},
     {"id": "R17", "if": {"visible_steam": True}, "then": "stop_now",
-     "because": "Steam from the engine bay can mean serious overheating."},
+     "because": "Steam from the engine bay can mean serious overheating or hot coolant escaping."},
     {"id": "R18", "if": {"oil_pressure_warning": True}, "then": "stop_now",
-     "because": "A red oil pressure light means the engine should be turned off."},
+     "because": "A red oil pressure light means the engine should be turned off as soon as it is safe."},
 
-    # overheating
+    # ---------- Overheating causes ----------
     {"id": "R19", "if": {"temperature_warning": True, "coolant_low": True}, "then": "coolant_loss_issue",
      "because": "Overheating with low coolant suggests coolant is being lost."},
     {"id": "R20", "if": {"temperature_warning": True, "visible_coolant_leak": True}, "then": "coolant_leak_issue",
-     "because": "A visible coolant leak with overheating needs a mechanic."},
+     "because": "A visible coolant leak with overheating needs a mechanic to look at it."},
     {"id": "R21", "if": {"temperature_warning": True, "coolant_low": False}, "then": "cooling_part_issue",
-     "because": "Overheating with normal coolant suggests the thermostat, fan or pump."},
+     "because": "Overheating with normal coolant suggests a part like the thermostat, fan or pump."},
 
-    # engine light
+    # ---------- Engine management light ----------
     {"id": "R22", "if": {"check_engine_flashing": True}, "then": "stop_now",
      "because": "A flashing engine light can mean a serious engine fault."},
     {"id": "R23", "if": {"check_engine_steady": True}, "then": "diagnostic_scan",
-     "because": "A steady engine light means the fault codes should be read."},
+     "because": "A steady engine light means the fault codes should be read by a garage."},
     {"id": "R24", "if": {"check_engine_steady": True, "rough_idle": True}, "then": "engine_management_issue",
-     "because": "Rough idling with the engine light on suggests an engine fault."},
+     "because": "Rough idling with the engine light on suggests an engine management/misfire fault."},
 
     # ---------- Added after testing (see the refinement section of my report) ----------
     {"id": "R25", "if": {"engine_stalls": True, "fuel_low": True}, "then": "low_fuel_issue",
      "because": "Stalling with an almost empty tank can just be caused by running out of fuel."},
 ]
 
+# In-between conclusions. They are used by other rules but are not shown
+# to the user as a final answer.
 INTERMEDIATE = ["no_crank", "cranks_no_start"]
 
 # Severity levels (used to put the most serious result first)
