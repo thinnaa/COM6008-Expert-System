@@ -1,7 +1,7 @@
 # engine.py
 # The inference engine for my expert system. It uses forward chaining.
 
-from knowledge_base import RULES, ADVICE, INTERMEDIATE
+from knowledge_base import RULES, ADVICE, INTERMEDIATE, SEVERITY_NAMES
 
 
 def check_answers(answers):
@@ -42,17 +42,21 @@ def forward_chain(answers, rules=RULES):
 
 
 def get_results(facts, fired, rules=RULES):
-    """Turn the final facts into a list of results."""
+    """Turn the final facts into a list of results, most serious first."""
     results = []
     for conclusion in ADVICE:
         if facts.get(conclusion) is True:
+            severity, advice = ADVICE[conclusion]
             # keep ALL the rules that support this conclusion, not just the last one
             supporting = []
             for rule in rules:
                 if rule["id"] in fired and rule["then"] == conclusion:
                     supporting.append(rule["id"])
-            results.append({"conclusion": conclusion, "advice": ADVICE[conclusion],
-                            "rules": supporting})
+            results.append({"conclusion": conclusion, "severity": severity,
+                            "advice": advice, "rules": supporting})
+
+    # sort so URGENT comes before SEE A MECHANIC before POSSIBLE CAUSE
+    results.sort(key=lambda r: r["severity"], reverse=True)
     return results
 
 
@@ -62,10 +66,32 @@ def run_expert_system(answers):
     return get_results(facts, fired), fired
 
 
+def nice_name(conclusion):
+    """weak_battery -> Weak battery"""
+    return conclusion.replace("_", " ").capitalize()
+
+
 def show_results(results):
+    """Builds the text that is shown to the user."""
     if len(results) == 0:
-        return "No conclusion - there is not enough information to match any rule."
+        return ("No conclusion - there is not enough information to match any rule.\n"
+                "If the car seems unsafe or the problem continues, get professional help.")
+
     lines = []
     for r in results:
-        lines.append(r["conclusion"] + ": " + r["advice"] + " (" + ", ".join(r["rules"]) + ")")
+        if r["conclusion"] == "stop_now":
+            lines.append("*** SAFETY WARNING: stop somewhere safe and turn off the engine. ***")
+            lines.append("")
+            break
+
+    number = 1
+    for r in results:
+        lines.append(str(number) + ". [" + SEVERITY_NAMES[r["severity"]] + "] " + nice_name(r["conclusion"]))
+        lines.append("   Advice: " + r["advice"])
+        lines.append("   Rules used: " + ", ".join(r["rules"]))
+        number += 1
+
+    lines.append("")
+    lines.append("Note: these are possible causes, not a definite diagnosis. More than one can be true.")
+    lines.append("Always follow the car handbook and a mechanic's advice.")
     return "\n".join(lines)
