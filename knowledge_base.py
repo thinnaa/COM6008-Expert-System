@@ -65,6 +65,10 @@ RULES = [
      "because": "A steady engine light means the fault codes should be read."},
     {"id": "R24", "if": {"check_engine_steady": True, "rough_idle": True}, "then": "engine_management_issue",
      "because": "Rough idling with the engine light on suggests an engine fault."},
+
+    # ---------- Added after testing (see the refinement section of my report) ----------
+    {"id": "R25", "if": {"engine_stalls": True, "fuel_low": True}, "then": "low_fuel_issue",
+     "because": "Stalling with an almost empty tank can just be caused by running out of fuel."},
 ]
 
 INTERMEDIATE = ["no_crank", "cranks_no_start"]
