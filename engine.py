@@ -13,11 +13,13 @@ def check_answers(answers):
 
 
 def rule_matches(rule, facts):
+    """Returns True only if every condition in the rule matches the facts."""
     for fact, needed in rule["if"].items():
-        # if the user didn't answer, count it as False
-        value = facts.get(fact)
+        value = facts.get(fact)    # None if missing
+        # Unknown is NOT the same as False, so an unknown fact never matches.
+        # In version 1, I converted unknown answers (None) to False, which was wrong.
         if value is None:
-            value = False
+            return False
         if value != needed:
             return False
     return True
