@@ -1,0 +1,90 @@
+# knowledge_base.py
+# Knowledge base for my car fault expert system (COM6008 CW1).
+# Rules are IF <all conditions are true> THEN <conclusion>.
+
+RULES = [
+    # starting problem type
+    {"id": "R01", "if": {"no_start": True, "cranks": False}, "then": "no_crank",
+     "because": "The engine does not turn over when you try to start it."},
+    {"id": "R02", "if": {"no_start": True, "cranks": True}, "then": "cranks_no_start",
+     "because": "The engine turns over but does not start."},
+
+    # won't crank
+    {"id": "R03", "if": {"no_crank": True, "dim_lights": True}, "then": "weak_battery",
+     "because": "No cranking and dim lights point to a weak 12V battery."},
+    {"id": "R04", "if": {"no_crank": True, "rapid_click": True}, "then": "weak_battery",
+     "because": "Fast repeated clicking with no cranking usually means not enough battery power."},
+    {"id": "R05", "if": {"no_crank": True, "corroded_terminals": True}, "then": "connection_issue",
+     "because": "Corrosion on the battery terminals can stop the current getting through."},
+    {"id": "R06", "if": {"no_crank": True, "single_click": True}, "then": "starter_issue",
+     "because": "A single click suggests a starter motor problem."},
+    {"id": "R07", "if": {"no_crank": True, "key_not_recognised": True}, "then": "immobiliser_issue",
+     "because": "If the key is not recognised the immobiliser can stop the car starting."},
+    {"id": "R08", "if": {"no_crank": True, "steering_lock_stuck": True}, "then": "steering_lock_issue",
+     "because": "A stuck steering lock can stop the ignition key from turning."},
+    {"id": "R09", "if": {"no_crank": True, "not_in_park": True}, "then": "gear_interlock_issue",
+     "because": "Automatic cars will not start unless they are in Park or Neutral."},
+
+    # cranks but won't start
+    {"id": "R10", "if": {"cranks_no_start": True, "fuel_low": True}, "then": "low_fuel_issue",
+     "because": "Very low fuel can explain the engine cranking but not starting."},
+    {"id": "R11", "if": {"cranks_no_start": True, "recent_misfire": True}, "then": "ignition_issue",
+     "because": "Recent misfiring can point to an ignition fault."},
+    {"id": "R12", "if": {"cranks_no_start": True, "fuel_low": False, "recent_misfire": False},
+     "then": "fuel_sensor_issue",
+     "because": "Enough fuel and no misfiring leaves fuel delivery or a sensor fault."},
+
+    # charging
+    {"id": "R13", "if": {"charging_warning": True}, "then": "charging_issue",
+     "because": "A battery/charging light while driving suggests a charging system fault."},
+    {"id": "R14", "if": {"headlights_flicker": True, "engine_stalls": True}, "then": "charging_issue",
+     "because": "Flickering lights together with stalling can be caused by a charging fault."},
+    {"id": "R15", "if": {"repeated_flat": True, "new_battery": True}, "then": "charging_issue",
+     "because": "A new battery that keeps going flat means the car is probably not charging it."},
+
+    # red warnings
+    {"id": "R16", "if": {"temperature_warning": True}, "then": "stop_now",
+     "because": "A red temperature warning can mean the engine is overheating."},
+    {"id": "R17", "if": {"visible_steam": True}, "then": "stop_now",
+     "because": "Steam from the engine bay can mean serious overheating."},
+    {"id": "R18", "if": {"oil_pressure_warning": True}, "then": "stop_now",
+     "because": "A red oil pressure light means the engine should be turned off."},
+
+    # overheating
+    {"id": "R19", "if": {"temperature_warning": True, "coolant_low": True}, "then": "coolant_loss_issue",
+     "because": "Overheating with low coolant suggests coolant is being lost."},
+    {"id": "R20", "if": {"temperature_warning": True, "visible_coolant_leak": True}, "then": "coolant_leak_issue",
+     "because": "A visible coolant leak with overheating needs a mechanic."},
+    {"id": "R21", "if": {"temperature_warning": True, "coolant_low": False}, "then": "cooling_part_issue",
+     "because": "Overheating with normal coolant suggests the thermostat, fan or pump."},
+
+    # engine light
+    {"id": "R22", "if": {"check_engine_flashing": True}, "then": "stop_now",
+     "because": "A flashing engine light can mean a serious engine fault."},
+    {"id": "R23", "if": {"check_engine_steady": True}, "then": "diagnostic_scan",
+     "because": "A steady engine light means the fault codes should be read."},
+    {"id": "R24", "if": {"check_engine_steady": True, "rough_idle": True}, "then": "engine_management_issue",
+     "because": "Rough idling with the engine light on suggests an engine fault."},
+]
+
+INTERMEDIATE = ["no_crank", "cranks_no_start"]
+
+# advice for each conclusion
+ADVICE = {
+    "weak_battery": "Get the 12V battery and its connections tested.",
+    "connection_issue": "Get the battery terminals and cables checked.",
+    "starter_issue": "Get the starter motor checked.",
+    "immobiliser_issue": "Try the spare key and check the handbook.",
+    "steering_lock_issue": "Turn the steering wheel gently while turning the key.",
+    "gear_interlock_issue": "Make sure the gear selector is in Park or Neutral.",
+    "low_fuel_issue": "Check the fuel level.",
+    "ignition_issue": "Get the ignition system checked.",
+    "fuel_sensor_issue": "Get the fuel pump and sensors checked.",
+    "charging_issue": "Get the charging system checked.",
+    "coolant_loss_issue": "Get the cooling system checked.",
+    "coolant_leak_issue": "Arrange a cooling system repair.",
+    "cooling_part_issue": "Get the thermostat, fan and pump checked.",
+    "diagnostic_scan": "Get a garage to read the fault codes.",
+    "engine_management_issue": "Get the engine checked for a misfire.",
+    "stop_now": "Stop somewhere safe and turn the engine off.",
+}
