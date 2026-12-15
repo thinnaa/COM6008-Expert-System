@@ -69,22 +69,30 @@ RULES = [
 
 INTERMEDIATE = ["no_crank", "cranks_no_start"]
 
-# advice for each conclusion
+# Severity levels (used to put the most serious result first)
+URGENT = 3
+MECHANIC = 2
+POSSIBLE = 1
+
+SEVERITY_NAMES = {URGENT: "URGENT", MECHANIC: "SEE A MECHANIC", POSSIBLE: "POSSIBLE CAUSE"}
+
+# Final conclusions -> (severity, advice to show the user)
 ADVICE = {
-    "weak_battery": "Get the 12V battery and its connections tested.",
-    "connection_issue": "Get the battery terminals and cables checked.",
-    "starter_issue": "Get the starter motor checked.",
-    "immobiliser_issue": "Try the spare key and check the handbook.",
-    "steering_lock_issue": "Turn the steering wheel gently while turning the key.",
-    "gear_interlock_issue": "Make sure the gear selector is in Park or Neutral.",
-    "low_fuel_issue": "Check the fuel level.",
-    "ignition_issue": "Get the ignition system checked.",
-    "fuel_sensor_issue": "Get the fuel pump and sensors checked.",
-    "charging_issue": "Get the charging system checked.",
-    "coolant_loss_issue": "Get the cooling system checked.",
-    "coolant_leak_issue": "Arrange a cooling system repair.",
-    "cooling_part_issue": "Get the thermostat, fan and pump checked.",
-    "diagnostic_scan": "Get a garage to read the fault codes.",
-    "engine_management_issue": "Get the engine checked for a misfire.",
-    "stop_now": "Stop somewhere safe and turn the engine off.",
+    "stop_now": (URGENT, "Stop somewhere safe, turn the engine off and call for breakdown help. "
+                         "Never open a hot coolant cap."),
+    "charging_issue": (MECHANIC, "Don't keep driving with the charging light on. Get the car inspected or recovered."),
+    "coolant_loss_issue": (MECHANIC, "Let the engine cool down fully and get the cooling system checked."),
+    "coolant_leak_issue": (MECHANIC, "Don't drive while it is overheating. Arrange recovery and a cooling system repair."),
+    "cooling_part_issue": (MECHANIC, "Get the thermostat, cooling fan and water pump checked."),
+    "diagnostic_scan": (MECHANIC, "Get a garage to read the fault codes."),
+    "weak_battery": (POSSIBLE, "Get the 12V battery and its connections tested."),
+    "connection_issue": (POSSIBLE, "Get the battery terminals and cables checked and cleaned by a professional."),
+    "starter_issue": (POSSIBLE, "Get the starter motor and its wiring checked."),
+    "immobiliser_issue": (POSSIBLE, "Try the spare key and check the handbook. If it still fails, see a technician."),
+    "steering_lock_issue": (POSSIBLE, "Turn the steering wheel gently while turning the key. Don't force the key."),
+    "gear_interlock_issue": (POSSIBLE, "Put your foot on the brake and make sure the gear selector is in Park or Neutral."),
+    "low_fuel_issue": (POSSIBLE, "Check the fuel level and refuel when it is safe to do so."),
+    "ignition_issue": (POSSIBLE, "Get the ignition system checked (spark plugs, coils)."),
+    "fuel_sensor_issue": (POSSIBLE, "Get the fuel pump and sensors checked by a mechanic."),
+    "engine_management_issue": (POSSIBLE, "Get the engine checked for a misfire or engine management fault."),
 }
