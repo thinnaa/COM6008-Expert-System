@@ -1,13 +1,17 @@
 # engine.py
-# The inference engine for my expert system. It uses forward chaining.
+# The inference engine for my expert system. It uses forward chaining:
+# start from the user's answers (facts) and keep firing rules until
+# nothing new can be worked out.
 
 from knowledge_base import RULES, ADVICE, INTERMEDIATE, SEVERITY_NAMES
 
 
 def check_answers(answers):
+    """Make sure every answer is True, False or None before we start."""
     for fact, value in answers.items():
         if value is not True and value is not False and value is not None:
             raise ValueError(fact + " must be True, False or None, not " + repr(value))
+        # the user shouldn't be able to give us a conclusion directly
         if fact in ADVICE or fact in INTERMEDIATE:
             raise ValueError(fact + " is a conclusion, not something the user can answer")
 
@@ -26,18 +30,26 @@ def rule_matches(rule, facts):
 
 
 def forward_chain(answers, rules=RULES):
-    facts = dict(answers)
+    """
+    Forward chaining loop.
+    Goes through all the rules again and again. When a rule matches, its
+    conclusion is added to the facts. Stops when a full pass adds nothing new.
+    Returns (facts, fired) where fired is the list of rule ids in the order they fired.
+    """
+    facts = dict(answers)    # copy it so the user's dictionary isn't changed
     fired = []
+
     something_new = True
     while something_new:
         something_new = False
         for rule in rules:
             if rule["id"] in fired:
-                continue
+                continue    # each rule only fires once
             if rule_matches(rule, facts):
                 fired.append(rule["id"])
                 facts[rule["then"]] = True
                 something_new = True
+    # This always stops because there is a fixed number of rules and each can only fire once.
     return facts, fired
 
 
@@ -61,9 +73,18 @@ def get_results(facts, fired, rules=RULES):
 
 
 def run_expert_system(answers):
+    """Main function used by main.py and the tests."""
     check_answers(answers)
     facts, fired = forward_chain(answers)
-    return get_results(facts, fired), fired
+    results = get_results(facts, fired)
+    return results, fired
+
+
+def find_rule(rule_id, rules=RULES):
+    for rule in rules:
+        if rule["id"] == rule_id:
+            return rule
+    return None
 
 
 def nice_name(conclusion):
@@ -94,4 +115,17 @@ def show_results(results):
     lines.append("")
     lines.append("Note: these are possible causes, not a definite diagnosis. More than one can be true.")
     lines.append("Always follow the car handbook and a mechanic's advice.")
+    return "\n".join(lines)
+
+
+def explain_how(fired):
+    """HOW explanation - shows the chain of rules that fired and why."""
+    lines = ["How I reached these conclusions (rules in the order they fired):"]
+    for rule_id in fired:
+        rule = find_rule(rule_id)
+        conditions = []
+        for fact, value in rule["if"].items():
+            conditions.append(fact + " = " + str(value))
+        lines.append(" " + rule_id + ": IF " + " AND ".join(conditions) + " THEN " + rule["then"])
+        lines.append("      (" + rule["because"] + ")")
     return "\n".join(lines)
